@@ -1,76 +1,125 @@
 ---
 title: Pakpos
-description: A fast, lightweight native desktop HTTP client written in Rust. No account, no Electron.
-thumbnail: https://res.cloudinary.com/bughowi-assets/image/upload/v1778001187/2026-05-06-001111_hyprshot_dnsnjt.png
+description: Pakpos is a local-first native Linux Wayland HTTP client written in Rust and GPUI.
+thumbnail: https://res.cloudinary.com/bughowi-assets/image/upload/v1796367490/2026-12-04_13-57-38_648066754_fpl7e0.png
 date: 2026-05-06
 tech:
   - rust
+  - gpui
+  - sqlite
+  - wayland
   - tokio
   - reqwest
-  - desktop
 ---
 
 import { Image } from "astro:assets";
 import Link from "@/components/Link.astro";
 
-## Description
+Pakpos (Indonesian for postman) is a native Linux Wayland HTTP client written in Rust and GPUI. I built it after Postman used nearly 2&nbsp;GB of RAM during my daily API testing on Linux. Sending HTTP requests, reading JSON responses, and organizing collections shouldn’t require a Chromium runtime or a cloud account. It skips accounts, cloud sync, and telemetry, storing every collection, request, and saved text response in a local SQLite database.
 
-A native desktop HTTP client written in Rust. I built this because Postman has gotten bloated and requires an account now, and I wanted something fast and simple that just works. The goal was never to replace Postman feature-for-feature — it was to cover the 90% of daily API testing work with a tool that gets out of my way.
+## What Pakpos does
 
-**What it does:**
+Pakpos handles request authoring, response inspection, and local collection management inside a single native window.
 
-- GET, POST, PUT, DELETE, PATCH, HEAD requests
-- Custom headers and query parameters support
-- JSON editor with syntax highlighting for request and response bodies
-- Auto-formats JSON responses
-- Smart indentation and bracket matching in the editor
-- Loading state and visual feedback for pending requests
+### Request composition
 
-**A few things worth calling out:**
+Compose, validate, and cancel HTTP requests directly from the request pane:
 
-- **Under 50MB.** Postman is ~500MB. Insomnia is ~200MB. Pakpos is a single binary you can throw in your PATH and forget about.
-- **Actually native.** Built with Iced, not Electron or any webview wrapper. It starts fast, uses minimal memory, and doesn't spin up a browser engine just to render a text field.
-- **No account required.** Open it, use it. Nothing to sign in to, no telemetry, no paywalled features.
+- **Methods and query parameters**: Send `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, and `HEAD` requests over HTTP. Edit query parameters directly in the URL bar.
+- **Body modes**: Choose from six request body formats: `None`, `JSON`, `XML`, `Form URL-Encoded`, `Multipart Form-Data`, and `Plain Text`.
+- **Ordered headers and form fields**: Keep header and form field order intact, allow duplicate keys, and toggle individual rows on or off.
+- **Multipart uploads**: Pick files through the native XDG Desktop Portal dialog. Pakpos infers MIME types and streams uploads with bounded memory.
+- **Pre-flight validation**: Pakpos checks your URL, headers, JSON body, and attached files before sending a request.
+- **HTTPS and cancellation**: Pakpos verifies certificates with `rustls` and enforces a 30s timeout. You can cancel any in-flight request at any time.
 
-## Screenshots
+### Editing and response inspection
+
+The built-in editors format, fold, and search structured payloads without leaving the workspace:
+
+- **Syntax highlighting and editing**: Request and response editors highlight JSON, XML, HTML, CSS, and JavaScript with `syntect`. Both include line numbers, two-space soft tabs, and undo and redo.
+- **One-click formatting**: Format JSON and XML request bodies in one click as a single undoable edit. In plain-text mode, Pakpos detects both formats automatically.
+- **Code folding**: Collapse JSON objects and arrays, XML and HTML tags, CSS and JavaScript blocks, and indented text. Toggle folds with gutter chevrons, inline badges, context menus, or keyboard shortcuts.
+- **Response search**: Press `Ctrl+F` to search both the response body and headers. Jumping to a match inside a collapsed block unfolds it automatically.
+- **Response formatting and encoding**: Pakpos formats valid JSON, indents single-line HTML, and decodes declared text character sets with a visible notice.
+- **Memory-safe downloads**: In-memory response previews cap at 5&nbsp;MiB. Pakpos streams attachments, binary files, and responses over 5&nbsp;MiB to your Downloads folder without overwriting existing files.
+- **Flexible layout and theme**: Switch between resizable stacked and side-by-side panes. The interface follows your system’s light or dark theme.
+
+### Local storage and interchange
+
+Every change writes straight to disk, and you can move collections in and out through standard API formats:
+
+- **SQLite storage**: Pakpos stores collections, requests, and eligible latest text responses in `$XDG_DATA_HOME/pakpos/pakpos.sqlite3`, defaulting to `~/.local/share/pakpos/pakpos.sqlite3`.
+- **Responsive persistence**: Pakpos writes changes in incremental transactions and loads request bodies on demand off the user interface (UI) thread. Reopening a request restores its latest text response.
+- **Instant autosave**: Pakpos has no manual save button. Text fields save on focus loss. Method changes, toggles, renames, duplicates, and deletes write to SQLite right away.
+- **Fast collection loading**: In the `storage_performance` benchmark, a 1,000-request collection loads its metadata in one query in 2 to 3.5&nbsp;ms. Unrelated request bodies stay on disk.
+- **Safe cURL round-trips**: Copy any request as a shell-safe cURL command. Pasted cURL commands parse as data and never execute in a shell.
+- **Collection import**: Import Postman Collection 2.1, Swagger 2.0, and OpenAPI 3.0 and 3.1 from files, URLs, or pasted JSON and YAML. Preview the detected format, pick a server or base URL, resolve local `$ref` pointers, and generate sample bodies from schemas.
+- **Collection export**: Export any collection to Postman Collection 2.1 JSON or OpenAPI 3.0 and 3.1 in JSON or YAML. Exported files use `0600` permissions.
+- **File permissions and plaintext notice**: Pakpos sets `0700` permissions on its data directory and `0600` on the database, and never logs stored request values. Saved requests, responses, bearer tokens, API keys, cookies, and exports stay in plaintext on disk.
+
+## Platform support and installation
+
+Pakpos targets Linux on Wayland and doesn’t support X11, Xorg, macOS, or Windows. Disabling X11 in `gpui-kit` removes `libX11`, `libxcb`, and `libxkbcommon-x11` from the build.
+
+To run Pakpos, your system needs:
+
+- A Wayland compositor such as Hyprland, Sway, GNOME on Wayland, KDE Plasma on Wayland, or Niri
+- A Vulkan-capable GPU driver
+- `xdg-desktop-portal` for native open and save file dialogs
+
+On `x86_64` Linux, the install script downloads the latest GitHub release and verifies its SHA-256 checksum. Run it to install `pakpos` to `~/.local/bin` and register the desktop launcher and icon:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf \
+  https://raw.githubusercontent.com/albugowy15/pakpos/main/install.sh | sh
+```
+
+On other Wayland architectures such as `aarch64`, or when compiling with Rust 2024, clone the repository and build with Cargo. Run `cargo build --profile dist` to enable fat link-time optimization and a single codegen unit, matching official GitHub release builds.
+
+## Interface screenshots
+
+These screenshots show Pakpos running natively on a Linux Wayland desktop.
 
 <Image
-  alt="Pakpos Demo 1"
-  src="https://res.cloudinary.com/bughowi-assets/image/upload/v1778001187/2026-05-06-001111_hyprshot_dnsnjt.png"
+  alt="Pakpos interface screenshot 1"
+  src="https://res.cloudinary.com/bughowi-assets/image/upload/v1796367490/2026-12-04_13-57-38_648066754_fpl7e0.png"
   width="1920"
-  height="1200"
+  height="1080"
 />
 <Image
-  alt="Pakpos Demo 2"
-  src="https://res.cloudinary.com/bughowi-assets/image/upload/v1778001187/2026-05-06-001132_hyprshot_s1m9au.png"
+  alt="Pakpos interface screenshot 2"
+  src="https://res.cloudinary.com/bughowi-assets/image/upload/v1796367558/2026-12-04_13-58-54_475868197_sva9to.png"
   width="1920"
-  height="1200"
-/>
-<Image
-  alt="Pakpos Demo 3"
-  src="https://res.cloudinary.com/bughowi-assets/image/upload/v1778001187/2026-05-06-001054_hyprshot_sugdhn.png"
-  width="1920"
-  height="1200"
+  height="1080"
 />
 
-## Tech Stack
+## Architecture and tech stack
+
+Pakpos splits its codebase into two layers. A GPUI-independent Rust library in `src/lib.rs` handles HTTP requests, validation, SQLite storage, formatting, and collection interchange. A native GPUI Entity-Model-View shell connects `WorkspaceStore` to composable views in `src/views/`.
 
 ### Rust
 
-Rust is the language the entire project is written in. The choice wasn't just for performance — it was about reliability. Rust's ownership model and strict compile-time checks mean a large class of bugs (null pointer dereferences, data races, use-after-free) simply can't exist at runtime. For a tool that makes network requests and handles concurrent I/O, that guarantee matters. The resulting binary is small, self-contained, and has no runtime dependency to install. It ships as a single executable that just works.
+Pakpos uses Rust Edition 2024 and compiles to a single native binary with no external language runtime. Its check suite runs `cargo fmt`, `cargo clippy` with warnings denied, and `cargo test` without needing a display server.
 
-### Iced
+### GPUI and gpui-kit
 
-Iced is a cross-platform GUI framework for Rust, inspired by Elm's architecture. It follows a purely functional, message-passing model: UI state is updated in response to explicit messages, making the data flow easy to reason about and test. Crucially, Iced renders using the GPU via `wgpu` — there is no webview, no browser engine, no Electron shell. This is what keeps Pakpos feeling instant to open and light on memory even while managing editor state and live response rendering. It's also what makes it a truly native application rather than a web app dressed up as a desktop one.
+GPUI renders the interface on the GPU through Vulkan and `wgpu` on Wayland, skipping Electron, webviews, and X11. Pakpos uses `gpui-kit` for UI components, assets, and `syntect` syntax highlighting across editors and response previews.
 
-### Tokio
+### Reqwest, rustls, and Tokio
 
-Tokio is Rust's de-facto asynchronous runtime. HTTP requests are inherently I/O-bound — the application needs to fire off a request and wait for the response without freezing the UI. Tokio makes this possible by running async tasks on a thread pool, so the interface remains responsive while a request is in-flight. It's what powers the loading state and the cancellation-safe request lifecycle in Pakpos.
+A dedicated `pakpos-http` worker thread runs HTTP and HTTPS requests using `tokio`, `reqwest`, `rustls`, and the `ring` cryptographic library. Running network transfers off the UI thread keeps the window responsive during long requests, streaming uploads, large downloads, and cancellation.
 
-### Reqwest
+### SQLite and rusqlite
 
-Reqwest is an ergonomic, async-first HTTP client library for Rust built on top of Tokio. It handles the low-level details of constructing HTTP requests — serializing headers, encoding the body, managing redirects, and parsing responses — so the application code can focus on the user-facing logic. It supports all the methods Pakpos exposes (GET, POST, PUT, DELETE, PATCH, HEAD) and integrates cleanly with Tokio's async ecosystem, making it a natural fit for the stack.
+Pakpos embeds SQLite through bundled `rusqlite`. The database enforces a strict schema, writes changes in transactions, and reads stored request data off the UI thread.
 
-## Repository
+### Parsing and Linux integration
 
-View the repository here: <Link href="https://github.com/albugowy15/pakpos" external={true}>https://github.com/albugowy15/pakpos</Link>
+Pakpos combines six Rust parsing crates with standard Linux desktop interfaces:
+
+- **Parsing and formatting**: `serde`, `serde_json`, `serde-saphyr`, `roxmltree`, `html5gum`, and `shell-words` handle lossless JSON and XML formatting, HTML indentation, and safe cURL parsing. They also convert Postman and OpenAPI definitions across JSON and YAML.
+- **Linux desktop integration**: Pakpos follows the XDG Base Directory specification for data storage and streams downloads to the Downloads directory. Native open and save dialogs use `xdg-desktop-portal`.
+
+## Source code and releases
+
+Browse the source code and release binaries in <Link href="https://github.com/albugowy15/pakpos" external={true}>the Pakpos GitHub repository</Link>.
