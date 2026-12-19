@@ -1,0 +1,114 @@
+---
+title: "My 2026 Developer Retrospective"
+date: 2026-12-19
+description: "Looking back at the wildest year of my career as a developer. How my coding workflow shifted and how I replaced the heavy apps on my desktop."
+categories:
+  - ai
+  - rust
+  - personal
+thumbnail: https://res.cloudinary.com/bughowi-assets/image/upload/v1797666688/my-2026-developer-retrospective_odg19w.jpg
+---
+
+import Link from "@/components/Link.astro";
+
+2026 has been the craziest year of my career as a software developer. Two big shifts hit my daily workflow at the same time. AI coding agents took over most of my code writing, and I started moving away from Electron apps toward native Rust and GPUI software.
+
+Two years ago, I would not have believed this. Spending my workday reviewing AI-written code while ditching heavy web-wrapped desktop tools sounded like a RAM-saving fever dream. Yet here we are.
+
+## AI writes most of my code now
+
+Coding agents handled most of my work tasks this year. I barely wrote code by hand. To be honest, AI now writes genuinely good code.
+
+Last year was a different story. In 2025, I still wrote most of my code myself. Coding agents could produce code that compiled and passed basic checks, but it rarely matched my taste or my standards. They ignored local conventions, invented awkward abstractions, and scattered logic in odd places. Cleaning up their output took too much time, so writing the code myself was faster.
+
+In 2026, that changed. Coding agents got much better at reading the room. They follow existing project patterns and respect architectural boundaries. Most importantly, they produce code I am actually willing to maintain six months later.
+
+My daily role changed with it. I spend less time typing boilerplate and more time clarifying requirements, shaping architecture, and reviewing diffs. After years of building keyboard muscle memory, my `hjkl` keys finally got a vacation (I use Vim btw). My `Enter` key, meanwhile, is working overtime.
+
+## Rust and the AI feedback loop
+
+One surprise of the AI era is how well Rust pairs with coding agents. In my experience, Rust has become one of the best languages for building software with AI.
+
+At first glance, that sounds backwards. Rust is strict, picky, and unforgiving. Human developers often spend weeks fighting the borrow checker before everything clicks. Those same strict rules turn into a superpower when you hand the keyboard to an AI agent.
+
+In looser or dynamically typed languages, an agent can hallucinate a field, miss a null check, or slip in a subtle state bug. You might not notice until runtime. Rust does not let that slide. Its type system, ownership rules, borrow checker, and clear compiler errors create a tight feedback loop. When an agent makes a mistake, `cargo check` catches it right away. It tells the agent what broke, where it broke, and often how to fix it before the program even runs.
+
+The borrow checker used to make human programmers question their life choices. Now I let the AI argue with `rustc` while I sip my coffee.
+
+Laravel is a clear real-world example of this shift. Laravel started as a PHP framework, and it now supports Rust. Laravel Rust brings the programming model, application architecture, and codebase conventions of PHP Laravel into Rust. In <Link href="https://youtu.be/9znOFW6Bvg4" external={true}>this video</Link>, Taylor Otwell (Laravel creator) explained that the team built it with help from AI and coding agents. Porting a framework's entire design philosophy into a systems language used to be a massive, multi-year bet. With coding agents and Rust's compiler guardrails, projects like that suddenly feel realistic.
+
+## GPUI steps outside Zed
+
+The other huge shift for me in 2026 is seeing GPUI grow beyond Zed.
+
+GPUI is the GPU-accelerated Rust UI framework built by the <Link href="https://zed.dev/" external={true}>Zed</Link> team for their code editor. Instead of wrapping a web app inside an embedded Chromium browser, GPUI renders the interface directly on the GPU. That gives desktop apps fast startup, crisp rendering, and lower memory usage while keeping modern layouts.
+
+For a while, GPUI felt like impressive internal engineering that only lived inside Zed. In 2026, other desktop projects started building on it too.
+
+The biggest surprise of the year was Discord. Discord announced that it is replacing its Electron desktop app with a rewrite in Rust and GPUI. You can watch the announcement in <Link href="https://www.youtube.com/watch?v=MFZjSrTWq9g" external={true}>this video</Link>. Discord has been one of the most famous Electron apps for years. It has also been a common punchline whenever developers joke about needing gigabytes of RAM just to render chat messages and custom emojis. Seeing a mainstream, massive-scale app commit to Rust and GPUI proves this stack is no longer a niche experiment. I am waiting for that rewrite to become stable so I can uninstall another Electron app.
+
+## Replacing Electron and JVM apps on my desktop
+
+Big announcements are fun to watch, but the real impact is on my own machine. GPUI apps are already good enough to replace the heavy tools I use every day.
+
+Running one Electron app or one JVM tool is fine. Running three or four of them at once is another story. Each app brings its own runtime, memory overhead, and slow startup. Together, they can make a fast Linux machine feel weirdly sluggish. Your laptop starts acting like it is launching a rocket when all you wanted was to check a table, play music, and test a local API.
+
+There is also a very practical financial reason behind this cleanup. In 2026, AI companies have been buying up massive amounts of memory, and RAM prices have gone completely off the charts. Upgrading my current setup with more RAM is way too pricey for me now. Buying a new device is not much better either. High memory costs have driven up other hardware parts and pushed computer manufacturers to raise prices across the board.
+
+The irony is hard to miss. AI helped create a RAM crunch that priced me out of a hardware upgrade. At the same time, AI made lightweight Rust and GPUI apps much easier to build. Since I cannot afford to throw more RAM at bloated software, my only move was to put my desktop on a diet.
+
+This year, native Rust and GPUI apps let me clean house.
+
+### DBDelve
+
+**<Link href="https://dbdelve.github.io/" external={true}>DBDelve</Link>** is a native database client built with Rust and GPUI. It replaced DBeaver for me.
+
+I spent years looking for a DBeaver alternative. DBeaver gets the job done, but launching a full JVM app just to browse tables and run SQL queries always felt too heavy. Along the way, I tried several popular options:
+
+- **TablePlus** is native and fast, but it requires a paid subscription.
+- **Beekeeper Studio** has a clean UI, but it runs on Electron. Trading the JVM for Chromium felt like moving from one heavy house into another.
+- **Terminal plugins** like <Link href="https://github.com/tpope/vim-dadbod" external={true}>vim-dadbod</Link> and <Link href="https://github.com/kristijanhusak/vim-dadbod-ui" external={true}>vim-dadbod-ui</Link> kept me inside Neovim. I enjoy working in the terminal for most tasks, but browsing wide tables and scanning schemas is still better in a GUI.
+
+DBDelve gave me everything I wanted. It is free, needs no account, offers a snappy native GUI, and runs without Electron or the JVM.
+
+### Sonora
+
+**<Link href="https://sonorahq.org/" external={true}>Sonora</Link>** is an open-source music player built with Rust and GPUI. You can inspect its source code on <Link href="https://github.com/sonorahq/sonora" external={true}>GitHub</Link>. It plays music from Spotify, YouTube Music, Apple Music, and other sources.
+
+I only pay for Spotify and do not use other streaming services. My problem was never Spotify's catalog. It was the official desktop app running on Electron. Shipping an entire browser engine just to play audio and show album art never felt right. Paying a monthly subscription for music should not also include a RAM tax just to press play.
+
+Sonora solved that cleanly. It is free, open-source, connects to my Spotify account, and runs as a native app without Electron or the JVM.
+
+## Replacing Postman with Pakpos
+
+After I uninstalled DBeaver and the official Spotify app, Postman was the last heavy desktop tool left on my machine. It was the final boss of desktop bloat.
+
+During normal daily API testing on Linux, Postman used almost 2&nbsp;GB of RAM. That is two gigabytes of memory just to send HTTP requests and read JSON responses. At that point, it stops feeling like an HTTP client. It feels like a small operating system that happens to know `curl`. Add in the push toward accounts, login walls, cloud sync, and subscriptions, and it was time to move on.
+
+Instead of switching to another Electron app, I built my own replacement called **Pakpos**. The name is Indonesian for "postman." Yes, I am proud of that pun.
+
+Pakpos is a local-first Linux Wayland HTTP client written in Rust and GPUI. It skips accounts, login screens, cloud sync, subscriptions, and Electron. Every collection, request, and saved text response stays in a local SQLite database on disk. It covers the workflow I need every day:
+
+- Authoring requests across standard HTTP methods and body formats (`JSON`, `XML`, form data, multipart uploads, and plain text)
+- Syntax highlighting, code folding, one-click JSON and XML formatting, and response search
+- Instant autosave backed by local SQLite storage
+- Safe cURL copy and paste, plus Postman Collection 2.1 and OpenAPI import and export
+
+You can read the full details on <Link href="/projects/pakpos" external={false}>the Pakpos project page</Link> or check the code in <Link href="https://github.com/albugowy15/pakpos" external={true}>the Pakpos GitHub repository</Link>.
+
+Building Pakpos tied my whole year together. Two years ago, building a native GPU-rendered HTTP client in Rust from scratch just because Postman annoyed me would have sounded ridiculous. It would have been the classic developer trap of spending six months to fix a five-minute annoyance. With coding agents, Rust's compiler feedback loop, and GPUI, I actually pulled it off. Now I use Pakpos every day.
+
+## My desktop setup now
+
+Looking at my desktop at the end of 2026, the before-and-after still surprises me:
+
+| Role            | Before                          | Now                                |
+| --------------- | ------------------------------- | ---------------------------------- |
+| Database client | DBeaver (JVM)                   | DBDelve (Rust + GPUI)              |
+| Music player    | Official Spotify app (Electron) | Sonora (Rust + GPUI)               |
+| HTTP client     | Postman (Electron)              | Pakpos (Rust + GPUI)               |
+| Chat            | Discord (Electron)              | Waiting on the Rust + GPUI rewrite |
+
+DBeaver, the official Spotify desktop app, and Postman are off my machine. DBDelve, Sonora, and Pakpos replaced them with native Rust and GPUI apps that start fast and stay light.
+
+2026 changed how I write software, which languages shine alongside AI agents, and what I expect from desktop apps. Once Discord ships a stable release of its Rust and GPUI desktop app, my RAM can finally breathe in peace. I will gladly uninstall one more Electron app.
